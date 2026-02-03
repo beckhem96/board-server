@@ -40,16 +40,21 @@ public class PostServiceImpl implements PostService {
         postDTO.setCreateTime(new Date());
 
         if (memberInfo != null) {
-            postMapper.register(postDTO);
-            Integer postId = postDTO.getId();
-            List<TagDTO> tagDTOList = postDTO.getTagDTOList();
-            if (tagDTOList != null) {
-                for (int i=0;i<tagDTOList.size();i++) {
-                    TagDTO tagDTO = tagDTOList.get(i);
-                    tagMapper.register(tagDTO);
-                    Integer tagId = tagDTO.getId();
-                    tagMapper.createPostTag(tagId, postId);
+            try {
+                postMapper.register(postDTO);
+                Integer postId = postDTO.getId();
+                List<TagDTO> tagDTOList = postDTO.getTagDTOList();
+                if (tagDTOList != null) {
+                    for (int i=0;i<tagDTOList.size();i++) {
+                        TagDTO tagDTO = tagDTOList.get(i);
+                        tagMapper.register(tagDTO);
+                        Integer tagId = tagDTO.getId();
+                        tagMapper.createPostTag(tagId, postId);
+                    }
                 }
+            } catch (RuntimeException e) {
+                log.error("register error, {}", postDTO);
+                throw new RuntimeException("register error, " + postDTO);
             }
         } else {
             log.error("register error, {}", postDTO);
@@ -59,14 +64,25 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public List<PostDTO> getMyPosts(int accountId) {
-        List<PostDTO> postDTOList = postMapper.selectMyPosts(accountId);
+        List<PostDTO> postDTOList = null;
+        try {
+            postDTOList = postMapper.selectMyPosts(accountId);
+        } catch (RuntimeException e) {
+            log.error("getMyPosts error, {}", postDTOList);
+            throw new RuntimeException("getMyPosts error, " + postDTOList);
+        }
         return postDTOList;
     }
 
     @Override
     public void updatePosts(PostDTO postDTO) {
         if (postDTO != null && postDTO.getId() != 0) {
-            postMapper.updatePosts(postDTO);
+            try {
+                postMapper.updatePosts(postDTO);
+            } catch (RuntimeException e) {
+                log.error("updatePosts error, {}", postDTO);
+                throw new RuntimeException("updatePosts error, " + postDTO);
+            }
         } else {
             log.error("updatePosts error, {}", postDTO);
             throw new RuntimeException("updatePosts error, " + postDTO);
@@ -76,7 +92,12 @@ public class PostServiceImpl implements PostService {
     @Override
     public void deletePosts(int userId, int postId) {
         if (userId != 0 && postId != 0) {
-            postMapper.deletePosts(postId);
+            try {
+                postMapper.deletePosts(postId);
+            } catch (RuntimeException e) {
+                log.error("deletePosts error, {}", postId);
+                throw new RuntimeException("deletePosts error, " + postId);
+            }
         } else {
             log.error("deletePosts error, {}", postId);
             throw new RuntimeException("deletePosts error, " + postId);

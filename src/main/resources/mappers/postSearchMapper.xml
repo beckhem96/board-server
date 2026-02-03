@@ -13,7 +13,6 @@
                views,
                categoryId,
                userId,
-               fileId,
                updateTime
         FROM post
         WHERE 1=1
@@ -46,7 +45,6 @@
                p.views,
                p.categoryId,
                p.userId,
-               p.fileId,
                p.updateTime
         FROM post p
         join posttag pt on p.id = pt.postId

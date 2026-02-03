@@ -9,7 +9,7 @@ import lombok.*;
 @NoArgsConstructor
 public class CategoryDTO {
     public enum sortStatus {
-        CATEGORIES, NEWEST, OLDEST
+        CATEGORIES, NEWEST, OLDEST, HIGHPRICE, LOWPRICE, GRADE
     }
     private int id;
     private String name;

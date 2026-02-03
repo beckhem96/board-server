@@ -1,5 +1,6 @@
 package com.fastcampus.boardserver.service.impl;
 
+import com.fastcampus.boardserver.aop.LoginCheck;
 import com.fastcampus.boardserver.dto.CategoryDTO;
 import com.fastcampus.boardserver.mapper.CategoryMapper;
 import com.fastcampus.boardserver.service.CategoryService;
@@ -17,7 +18,12 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void register(String accountId, CategoryDTO categoryDTO) {
         if (accountId != null) {
-            categoryMapper.register(categoryDTO);
+            try {
+                categoryMapper.register(categoryDTO);
+            } catch (RuntimeException e) {
+                log.error("register error {}", categoryDTO);
+                throw new RuntimeException("register error 게시글 카테고리 등록 메서드를 확인해라 " + categoryDTO);
+            }
         } else {
             log.error("register error {}", categoryDTO);
             throw new RuntimeException("register error 게시글 카테고리 등록 메서드를 확인해라 " + categoryDTO);
@@ -26,8 +32,13 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public void update(CategoryDTO categoryDTO) {
-        if (categoryDTO != null) {
-            categoryMapper.updateCategory(categoryDTO);
+        if (categoryDTO != null && categoryDTO.getName() != null) {
+            try {
+                categoryMapper.updateCategory(categoryDTO);
+            } catch (RuntimeException e) {
+                log.error("update error {}", categoryDTO);
+                throw new RuntimeException(e);
+            }
         } else {
             log.error("update error {}", categoryDTO);
             throw new RuntimeException("update error " + categoryDTO);
@@ -37,7 +48,12 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void delete(int categoryId) {
         if (categoryId != 0) {
-            categoryMapper.deleteCategory(categoryId);
+            try {
+                categoryMapper.deleteCategory(categoryId);
+            } catch (RuntimeException e) {
+                log.error("delete error {}", categoryId);
+                throw new RuntimeException("delete error " + categoryId);
+            }
         } else {
             log.error("delete error {}", categoryId);
             throw new RuntimeException("delete error " + categoryId);

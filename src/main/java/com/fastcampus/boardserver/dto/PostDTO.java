@@ -20,7 +20,7 @@ public class PostDTO {
     private int views;
     private int categoryId;
     private int userId;
-    private int fileId;
+    private Integer fileId;
     private Date updateTime;
     private List<TagDTO> tagDTOList;
 }
