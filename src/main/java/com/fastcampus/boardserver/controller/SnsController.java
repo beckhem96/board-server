@@ -80,6 +80,6 @@ public class SnsController {
     //Slack
     @GetMapping("/slack/error")
     public void error() {
-        slackService.sendSlackMessage("패스트 테스트", "error");
+        slackService.sendSlackMessage("패스트 테스트 강사 이상함", "error");
     }
 }
